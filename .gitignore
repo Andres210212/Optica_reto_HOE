@@ -1,0 +1,21 @@
+# CAD del socio formador (no se sube)
+*.stp
+*.step
+*.ZMO
+
+# Archivos de sesión y resultados de Zemax
+*.ZDA
+*.CFG
+*.ZRD
+*.PAF
+
+# LaTeX auxiliares
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
