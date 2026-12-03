@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\contentsname}{Contenido}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Ruta A: pérdidas de Bragg y de Fresnel en el HOE del HUD\\\large Derivación de las predicciones y comparación con Zemax OpticStudio}
+\author{Proyecto HOE en parabrisas, 532 nm}
+\date{3 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo y datos}
+
+El objetivo es separar con números cuánta de la luz del proyector se pierde por la eficiencia de difracción del holograma de volumen (Bragg, modelo de Kogelnik) y cuánta por las reflexiones de Fresnel en las caras de la película, para polarización s, p y luz no polarizada. Las predicciones analíticas se compararon con siete trazados en Zemax OpticStudio (modo no secuencial, CAD del parabrisas, detector de $0.1 \times 0.1$ m frente al ojo, 10\,000 rayos, fuente de 1 W).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Parámetro & Símbolo & Valor \\
+\midrule
+Longitud de onda (vacío) & $\lambda$ & 532 nm \\
+Índice medio de la película & $n$ & 1.5 \\
+Modulación de índice & $\Delta n$ & 0.025 \\
+Espesor de la película & $d$ & 16 $\mu$m \\
+Ángulo de incidencia del proyector (aire) & $\theta_i$ & $45^\circ$ \\
+Ángulo de salida hacia el ojo (aire) & $\theta_o$ & $65.20^\circ$ \\
+Medio exterior (HOE en aire, lado cabina) & $n_0$ & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Datos de entrada. Todos los ángulos se miden respecto a la normal del HOE.}
+\end{table}
+
+\section{Geometría}
+
+\subsection{Ángulo de salida}
+
+El ángulo de salida no es un parámetro libre: lo fijan la inclinación del parabrisas y la posición del ojo. Con la dirección HOE hacia ojo $\hat{s} = (0.9962,\,0,\,0.0872)$ y la normal hacia la cabina $\hat{n} = (0.4967,\,0.0854,\,-0.8637)$, ambas en coordenadas del CAD,
+\begin{equation}
+\cos\theta_o = \hat{s}\cdot\hat{n} = 0.4195 \quad\Rightarrow\quad \theta_o = 65.20^\circ .
+\end{equation}
+
+\subsection{Ángulos dentro de la película}
+
+Con la ley de Snell, $\sin\theta' = \sin\theta / n$:
+\begin{align}
+\theta_R' &= \arcsin\!\left(\frac{\sin 45^\circ}{1.5}\right) = 28.13^\circ, & c_R &= \cos\theta_R' = 0.8819, \\
+\theta_S' &= \arcsin\!\left(\frac{\sin 65.20^\circ}{1.5}\right) = 37.24^\circ, & c_S &= -\cos\theta_S' = -0.7961 .
+\end{align}
+El signo negativo de $c_S$ indica que la onda difractada viaja de regreso hacia la cabina (holograma de reflexión). El proyector está en el azimut opuesto al ojo, así que las dos ondas y la normal están en el mismo plano.
+
+\section{Eficiencia de Bragg (Kogelnik)}
+
+\subsection{Polarización s}
+
+Para un holograma de reflexión sin pérdidas, Kogelnik da
+\begin{equation}
+\eta = \frac{1}{1 + \dfrac{1 - \xi^2/\nu^2}{\sinh^2\!\sqrt{\nu^2 - \xi^2}}}, \qquad \nu = \frac{\pi\,\Delta n\, d}{\lambda\sqrt{c_R\,|c_S|}},
+\end{equation}
+donde $\xi$ mide la desviación de la condición de Bragg. El holograma se grabó con las mismas ondas con las que se reproduce (proyector colimado y punto virtual a 1.2 m), así que en el centro se cumple Bragg exactamente: $\xi = 0$ y
+\begin{equation}
+\eta = \tanh^2\nu .
+\end{equation}
+Numéricamente:
+\begin{equation}
+\frac{\pi\,\Delta n\, d}{\lambda} = \frac{\pi (0.025)(16\times10^{-6})}{532\times10^{-9}} = 2.3621, \qquad \sqrt{c_R |c_S|} = \sqrt{(0.8819)(0.7961)} = 0.8379,
+\end{equation}
+\begin{equation}
+\nu_s = \frac{2.3621}{0.8379} = 2.8190, \qquad \eta_s = \tanh^2(2.8190) = (0.99291)^2 = 0.9859 .
+\end{equation}
+
+\subsection{Polarización p}
+
+En polarización p los campos eléctricos de las dos ondas no son paralelos; el acoplamiento se reduce por el producto escalar de sus vectores de polarización, que en este caso es el coseno del ángulo entre los vectores de onda dentro de la película. Con $\hat{k}_R' = (\sin 28.13^\circ,\,-\cos 28.13^\circ)$ y $\hat{k}_S' = (\sin 37.24^\circ,\,+\cos 37.24^\circ)$ en el plano de incidencia,
+\begin{equation}
+\hat{k}_R'\cdot\hat{k}_S' = \cos(114.63^\circ) = -0.4168, \qquad \nu_p = 0.4168\,\nu_s = 1.1750,
+\end{equation}
+\begin{equation}
+\eta_p = \tanh^2(1.1750) = (0.82587)^2 = 0.6821 .
+\end{equation}
+La polarización p pierde casi un tercio de la luz porque las ondas forman casi $115^\circ$ dentro de la película; si formaran $90^\circ$ el acoplamiento en p sería cero.
+
+\section{Pérdidas de Fresnel en las caras de la película}
+
+La luz entra a la película desde aire a $45^\circ$ y sale hacia aire a $65.20^\circ$. Para cada interfaz, con ángulo de incidencia $\theta_1$ en el medio $n_1$ y ángulo de transmisión $\theta_2$ en el medio $n_2$,
+\begin{equation}
+r_s = \frac{n_1\cos\theta_1 - n_2\cos\theta_2}{n_1\cos\theta_1 + n_2\cos\theta_2}, \qquad r_p = \frac{n_2\cos\theta_1 - n_1\cos\theta_2}{n_2\cos\theta_1 + n_1\cos\theta_2}, \qquad T = 1 - r^2 .
+\end{equation}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Interfaz & $r_s$ & $R_s$ & $r_p$ & $R_p$ \\
+\midrule
+Entrada: aire a película, $45^\circ \to 28.13^\circ$ & $-0.3033$ & 0.0920 & 0.0920 & 0.0085 \\
+Salida: película a aire, $37.24^\circ \to 65.20^\circ$ & 0.4801 & 0.2305 & 0.1171 & 0.0137 \\
+\bottomrule
+\end{tabular}
+\caption{Coeficientes de Fresnel en las dos caras de la película.}
+\end{table}
+
+La transmitancia total de Fresnel es el producto de las dos caras:
+\begin{align}
+F_s &= (1 - 0.0920)(1 - 0.2305) = 0.6987, \\
+F_p &= (1 - 0.0085)(1 - 0.0137) = 0.9779 .
+\end{align}
+En s la pérdida dominante es la cara de salida: a $65.20^\circ$ se refleja el 23\% de la luz. En p ambas caras están cerca del ángulo de Brewster ($56.3^\circ$ en aire, $33.7^\circ$ dentro), por eso casi no hay reflexión.
+
+\section{Combinación y luz no polarizada}
+
+La potencia que llega al ojo para cada polarización es el producto de la eficiencia de Bragg y la transmitancia de Fresnel:
+\begin{align}
+P_s &= \eta_s F_s = (0.9859)(0.6987) = 0.6889, \\
+P_p &= \eta_p F_p = (0.6821)(0.9779) = 0.6670 .
+\end{align}
+La luz no polarizada se reparte por igual entre s y p, que no interfieren, así que la potencia es el promedio de los dos productos (no el producto de los promedios):
+\begin{equation}
+P_{\text{no pol}} = \tfrac{1}{2}(P_s + P_p) = 0.6779 .
+\end{equation}
+Bragg favorece a s y Fresnel favorece a p; los dos efectos casi se compensan y el resultado final apenas depende de la polarización (0.689 contra 0.667).
+
+\section{Comparación con Zemax}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{clcccc}
+\toprule
+Caso & Configuración en Zemax & Polarización & Predicción & Zemax & Diferencia \\
+\midrule
+1 & Holograma ideal (Volume = 0) & no aplica & 1.00000 & 1.00000 & 0.000\% \\
+2 & Volumen, sin Fresnel & aleatoria & 0.83396 & 0.83433 & +0.044\% \\
+3 & Volumen, sin Fresnel & s & 0.98586 & 0.98585 & $-0.001$\% \\
+4 & Volumen, sin Fresnel & p & 0.68206 & 0.68211 & +0.007\% \\
+5 & Volumen + Fresnel & aleatoria & 0.67794 & 0.67805 & +0.016\% \\
+6 & Volumen + Fresnel & s & 0.68886 & 0.68897 & +0.016\% \\
+7 & Volumen + Fresnel & p & 0.66702 & 0.66707 & +0.007\% \\
+\bottomrule
+\end{tabular}
+\caption{Potencia total que llega a la zona del ojo (fracción de la potencia de la fuente).}
+\end{table}
+
+Las diferencias son menores a 0.05\%. En los casos con polarización aleatoria Zemax asigna a cada rayo una orientación al azar, así que el resultado tiene ruido estadístico. Si la orientación $\varphi$ es uniforme, $\eta(\varphi) = \eta_s\cos^2\varphi + \eta_p\sin^2\varphi$ tiene desviación estándar $(\eta_s - \eta_p)/\sqrt{8} = 0.107$, y con $N = 10\,000$ rayos el error esperado del promedio es $0.107/\sqrt{N} \approx 0.0011$, o sea 0.13\%. La diferencia de 0.044\% del caso 2 está dentro de ese margen.
+
+\subsection{Separación de pérdidas}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+ & s & p & No polarizada \\
+\midrule
+Pérdida por Bragg ($1 - \eta$) & 1.4\% & 31.8\% & 16.6\% \\
+Pérdida adicional por Fresnel ($\eta - \eta F$) & 29.7\% & 1.5\% & 15.6\% \\
+Pérdida total ($1 - \eta F$) & 31.1\% & 33.3\% & 32.2\% \\
+Potencia útil & 68.9\% & 66.7\% & 67.8\% \\
+\bottomrule
+\end{tabular}
+\caption{Pérdidas expresadas como porcentaje de la potencia del proyector (valores de Zemax).}
+\end{table}
+
+Conclusión de la Ruta A: con luz no polarizada se pierde la mitad por Bragg (16.6\%) y la otra mitad por Fresnel (15.6\%). Elegir una sola polarización no mejora el total, porque lo que una gana en Bragg lo pierde en Fresnel. Para subir la potencia hay que atacar la pérdida dominante de cada polarización: con s, reducir el reflejo de la cara de salida (recubrimiento antirreflejante o laminar el HOE dentro del PVB para eliminar la interfaz con aire); con p, aumentar $\nu_p$ (más $\Delta n$ o más espesor).
+
+\section{Huella del haz y fracción que entra en la pupila}
+
+El proyector es un haz colimado circular de 4 cm de diámetro. Sobre el HOE la huella se alarga por $1/\cos 45^\circ$ en el plano de incidencia; al salir a $65.20^\circ$ se comprime por $\cos 65.20^\circ$; y como la luz diverge desde la imagen virtual a 1.2 m detrás del HOE, al llegar al ojo (2.0 m de la imagen) crece por $2.0/1.2$:
+\begin{align}
+\text{lateral:} &\quad 4\ \text{cm}\times\frac{2.0}{1.2} = 6.67\ \text{cm}, \\
+\text{en el plano:} &\quad \frac{4\ \text{cm}}{\cos 45^\circ}\cos 65.20^\circ \times \frac{2.0}{1.2} = 3.96\ \text{cm}.
+\end{align}
+Zemax mide una elipse de unos $4.0 \times 6.7$ cm, que confirma que la imagen virtual está a 2 m del ojo. El área de la elipse es $\tfrac{\pi}{4}(6.67)(3.96) = 20.7$ cm$^2$. La lente paraxial del ojo tiene apertura cuadrada de $4 \times 4$ mm (0.16 cm$^2$), así que la fracción geométrica que entra a la pupila es
+\begin{equation}
+\frac{0.16}{20.7} = 0.77\% ,
+\end{equation}
+contra 0.79\% medido (79 de 10\,000 rayos en el holograma ideal, y 5.34 mW de 678 mW en el caso 5). Esta pérdida es solo geométrica: el haz es mucho más grande que la pupila, y es la palanca principal de la Ruta B.
+
+\section{Hallazgos de implementación en Zemax}
+
+\begin{enumerate}
+\item \textbf{Espesor del holograma en milímetros.} Con Lens Units en metros, el parámetro Hologram Thickness se interpreta en milímetros: con 1.6E-05 Zemax dio una eficiencia de $4.664\times10^{-6}$, que coincide con Kogelnik para 16 nm ($\nu$ mil veces menor: $\eta_s = 7.94\times10^{-6}$, $\eta_p = 1.38\times10^{-6}$, promedio $4.663\times10^{-6}$). El valor correcto es 0.016. Esto se dedujo de los números; no se encontró escrito en el manual.
+\item \textbf{Signo del orden de difracción.} Con el punto 1 en el proyector y el punto 2 en la imagen virtual, el orden correcto es $-1$. Como el modelo de volumen solo acepta los órdenes 0 y 1, se intercambiaron los puntos de construcción (mismo holograma, signo invertido) y se usó el orden $+1$.
+\item \textbf{Intensidad mínima de rayo.} Con el umbral por defecto (0.001) los rayos de eficiencia muy baja se eliminan y el detector marca 0 hits. Para diagnóstico se bajó a $10^{-10}$; no cambia la física.
+\item \textbf{El orden 0 no se propaga.} Aun con Split NSC Rays, el objeto Hologram Surface no genera el orden 0 ni los reflejos de Fresnel como rayos aparte (Path Analysis: 10\,000 ramas para 10\,000 rayos). La energía no difractada se descuenta pero no se traza, así que las imágenes fantasma se deben estimar analíticamente.
+\end{enumerate}
+
+\section{Supuestos y limitaciones}
+
+\begin{itemize}
+\item El HOE está en aire, 1 mm frente a la cara interior del vidrio. En el parabrisas real la película va laminada dentro del PVB ($n = 1.479$), donde las interfaces película a PVB casi no reflejan; las pérdidas de Fresnel pasarían a la cara aire a vidrio (a $45^\circ$: $R_s = 9.6\%$, $R_p = 0.9\%$).
+\item La condición de Bragg se cumple exactamente en el centro. Como el término de lente del holograma cambia un poco la red a lo largo de la apertura, en las orillas hay un pequeño desajuste; la coincidencia de Zemax (que integra sobre todo el haz) con el valor del centro indica que es despreciable para un haz de 4 cm.
+\item Se usó Kogelnik sin absorción ni dispersión de la película, con modulación senoidal y una sola longitud de onda (fuente monocromática). Con un LED, la eficiencia promedio sería menor porque el ancho espectral del HOE es de unos 15 nm.
+\item Los vectores de Jones usados para s y p en la fuente (0.991, $-0.133$) y (0.133, 0.991) se calcularon proyectando las direcciones s y p sobre el marco local del proyector.
+\end{itemize}
+
+\end{document}
